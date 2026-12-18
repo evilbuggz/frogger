@@ -3,7 +3,12 @@ import lz4 from './lz4-decoder.mjs';
 const decoder = new TextDecoder();
 const contentReferences = new Map([
   ['MeshContent', 'MeshId'],
-  ['TextureContent', 'TextureId']
+  ['MeshId', 'MeshId'],
+  ['TextureContent', 'TextureId'],
+  ['TextureId', 'TextureId'],
+  ['TextureID', 'TextureId'],
+  ['ColorMapContent', 'ColorMap'],
+  ['ColorMap', 'ColorMap']
 ]);
 
 export async function restoreContentReferences(input, file, zstdDecoder) {
