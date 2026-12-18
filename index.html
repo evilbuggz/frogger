@@ -79,8 +79,7 @@
         const model=await fetchModel();
         {
           message.textContent='Reading model and fetching its referenced meshes and textures…';
-          const [{parseRBXM,parseRBXMX,buildRoblox},{fehlendeAssets},{GLTFExporter},THREE,{default:JSZip}]=await Promise.all([
-            import('/rbx-converter.js'),
+          const [{parseRBXM,parseRBXMX,buildRoblox},{GLTFExporter},THREE,{default:JSZip}]=await Promise.all([
             import('/rbx-converter.js'),
             import('three/addons/exporters/GLTFExporter.js'),
             import('three'),
@@ -123,8 +122,8 @@
           let built;
           try{built=await buildRoblox(parsed,color=>new THREE.MeshStandardMaterial({color}));}
           finally{window.fetch=originalFetch}
-          const unavailable=fehlendeAssets();
-          if(format!=='png'&&(built.unions||built.platzhalter||built.offen.length)){
+          const unavailable=built.unavailable;
+          if(format!=='png'&&(built.unions||built.offen.length)){
             throw new Error(`Could not convert every part. ${built.offen.length?`Unavailable mesh IDs: ${built.offen.join(', ')}. `:''}${built.unions?'This model includes Roblox union geometry, which cannot be exported.':''}`);
           }
           if(format!=='png'&&!built.group.children.length)throw new Error('No supported 3D geometry was found in this model.');
