@@ -86,7 +86,9 @@
             import('three'),
             import('https://cdn.jsdelivr.net/npm/jszip@3.10.1/+esm')
           ]);
-          const parsed=model.filename.toLowerCase().endsWith('.rbxmx')?parseRBXMX(await model.blob.text()):parseRBXM(await model.blob.arrayBuffer());
+          const parsed=await (model.filename.toLowerCase().endsWith('.rbxmx')
+            ?parseRBXMX(await model.blob.text())
+            :parseRBXM(await model.blob.arrayBuffer()));
           // Capture image responses from the asset proxy as they are fetched.
           // This preserves the original texture even if the model parser cannot
           // attach it to a material for GLB export.

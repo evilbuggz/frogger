@@ -1,5 +1,5 @@
 export async function parseRBXM(arrayBuffer) {
-  const parser = await import('https://cdn.jsdelivr.net/npm/rbxm-parser@1.1.4/+esm');
+  const parser = await import('https://esm.sh/rbxm-parser@1.1.4?bundle');
   const file = parser.RobloxFile?.ReadFromBuffer
     ? parser.RobloxFile.ReadFromBuffer(new Uint8Array(arrayBuffer))
     : null;
@@ -39,6 +39,9 @@ export async function buildRoblox(parsed, materialFactory) {
       group.add(mesh);
     }
   } else {
+    if (!parsed.file || typeof parsed.file.GetAllDescendants !== 'function') {
+      throw new Error('The downloaded Roblox model could not be read as an RBXM file.');
+    }
     const instances = parsed.file.GetAllDescendants();
     for (const instance of instances) {
       if (!instance.IsA || !instance.IsA('BasePart')) continue;
