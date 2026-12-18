@@ -132,21 +132,20 @@
           built.group.traverse(object=>{
             if(!object.isMesh)return;
             for(const material of (Array.isArray(object.material)?object.material:[object.material])){
-              const image=material?.map?.image;
-              if(image)textures.set(material.map.uuid,{image,width:image.naturalWidth||image.videoWidth||image.width,height:image.naturalHeight||image.videoHeight||image.height});
+              const texture=material?.map,image=texture?.image;
+              if(image)textures.set(texture.uuid,{id:texture.userData.robloxAssetId||null,image,width:image.naturalWidth||image.videoWidth||image.width,height:image.naturalHeight||image.videoHeight||image.height});
             }
           });
-          const glb=format==='png'?null:await new GLTFExporter().parseAsync(built.group,{binary:true,onlyVisible:false});
           const pngTextures=[];
           if(downloadedImages.size){
             for(const [id,{blob}] of downloadedImages)pngTextures.push({id,png:await imageBlobToPng(blob)});
           }else{
-            for(const {image,width,height} of textures.values()){
+            for(const {id,image,width,height} of textures.values()){
               if(!width||!height)throw new Error('A retrieved texture image could not be read.');
               const canvas=document.createElement('canvas');canvas.width=width;canvas.height=height;
               canvas.getContext('2d').drawImage(image,0,0,width,height);
               const png=await new Promise((resolve,reject)=>canvas.toBlob(file=>file?resolve(file):reject(new Error('Could not encode a texture as PNG.')),'image/png'));
-              pngTextures.push({id:null,png});
+              pngTextures.push({id,png});
             }
           }
 
@@ -165,6 +164,24 @@
               :`Downloaded ${model.assetId}_threadline.png.${pngTextures.length>1?` This is texture 1 of ${pngTextures.length}.`:''}`;
             return;
           }
+
+          message.textContent='Attaching the prepared PNG textures to the model…';
+          const pngById=new Map(pngTextures.filter(texture=>texture.id).map(texture=>[texture.id,texture.png]));
+          const attachedBitmaps=new Map();
+          const materialTextures=[];
+          built.group.traverse(object=>{
+            if(!object.isMesh)return;
+            for(const material of (Array.isArray(object.material)?object.material:[object.material])){
+              const texture=material?.map,assetId=texture?.userData.robloxAssetId;
+              if(texture&&assetId&&pngById.has(assetId))materialTextures.push({texture,assetId});
+            }
+          });
+          for(const {texture,assetId} of materialTextures){
+            if(!attachedBitmaps.has(assetId))attachedBitmaps.set(assetId,await createImageBitmap(pngById.get(assetId)));
+            texture.image=attachedBitmaps.get(assetId);
+            texture.needsUpdate=true;
+          }
+          const glb=await new GLTFExporter().parseAsync(built.group,{binary:true,onlyVisible:false});
 
           if(format==='glb'){
             const filename=`${model.assetId}_threadline.glb`;

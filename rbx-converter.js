@@ -85,6 +85,7 @@ export async function buildRoblox(parsed, materialFactory) {
         const bitmap = await createImageBitmap(await response.blob());
         const texture = new THREE.Texture(bitmap);
         texture.colorSpace = THREE.SRGBColorSpace;
+        texture.userData.robloxAssetId = assetId;
         texture.needsUpdate = true;
         return texture;
       })());
