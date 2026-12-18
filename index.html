@@ -80,8 +80,8 @@
         {
           message.textContent='Reading model and fetching its referenced meshes and textures…';
           const [{parseRBXM,parseRBXMX,buildRoblox},{fehlendeAssets},{GLTFExporter},THREE,{default:JSZip}]=await Promise.all([
-            import('https://cdn.jsdelivr.net/gh/Vaelixx/miniblend@main/js/rbxm.js'),
-            import('https://cdn.jsdelivr.net/gh/Vaelixx/miniblend@main/js/rbxassets.js'),
+            import('/rbx-converter.js'),
+            import('/rbx-converter.js'),
             import('three/addons/exporters/GLTFExporter.js'),
             import('three'),
             import('https://cdn.jsdelivr.net/npm/jszip@3.10.1/+esm')
