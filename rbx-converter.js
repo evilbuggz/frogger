@@ -1,6 +1,13 @@
 export async function parseRBXM(arrayBuffer) {
   const { Buffer } = await import('https://esm.sh/node/buffer.mjs');
-  if (!globalThis.Buffer) globalThis.Buffer = Buffer;
+  const buffer = globalThis.Buffer || Buffer;
+  if (!globalThis.Buffer) globalThis.Buffer = buffer;
+  if (typeof buffer.prototype.readBigUint64BE !== 'function') {
+    if (typeof buffer.prototype.readBigUInt64BE !== 'function') {
+      throw new Error('The browser Buffer implementation does not support 64-bit integers.');
+    }
+    buffer.prototype.readBigUint64BE = buffer.prototype.readBigUInt64BE;
+  }
   const parser = await import('https://cdn.jsdelivr.net/npm/rbxm-parser@1.1.4/dist/index.mjs');
   const file = parser.RobloxFile?.ReadFromBuffer
     ? parser.RobloxFile.ReadFromBuffer(new Uint8Array(arrayBuffer))
