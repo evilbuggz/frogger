@@ -1,4 +1,5 @@
 import { parseRobloxMesh } from './rbxmesh.mjs';
+import { restoreContentReferences } from './rbxm-content.mjs';
 
 export async function parseRBXM(arrayBuffer) {
   const { Buffer } = await import('https://esm.sh/node/buffer.mjs');
@@ -11,10 +12,12 @@ export async function parseRBXM(arrayBuffer) {
     buffer.prototype.readBigUint64BE = buffer.prototype.readBigUInt64BE;
   }
   const parser = await import('https://cdn.jsdelivr.net/npm/rbxm-parser@1.1.4/dist/index.mjs');
+  const bytes = new Uint8Array(arrayBuffer);
   const file = parser.RobloxFile?.ReadFromBuffer
-    ? parser.RobloxFile.ReadFromBuffer(new Uint8Array(arrayBuffer))
+    ? parser.RobloxFile.ReadFromBuffer(bytes)
     : null;
   if (!file) throw new Error('The downloaded .rbxm file could not be parsed.');
+  await restoreContentReferences(bytes, file);
   return { kind: 'binary', file };
 }
 
@@ -205,7 +208,7 @@ function readProperty(instance, name) {
     const value = property.querySelector('url, string, Content, token, ProtectedString');
     return (value || property).textContent.trim();
   }
-  return instance[name] ?? null;
+  return instance[name] ?? instance.GetProp?.(name, 1) ?? null;
 }
 
 function readVector(instance, property) {
