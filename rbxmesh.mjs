@@ -153,7 +153,8 @@ async function parseDracoMesh(bytes, bodyOffset, view, decodeDraco) {
   const dracoLength = view.getUint32(bodyOffset + 16, true);
   const dracoOffset = bodyOffset + 20;
   requireRange(view, dracoOffset, dracoLength);
-  return { geometry: await decodeDraco(bytes.slice(dracoOffset, dracoOffset + dracoLength)) };
+  const dracoData = bytes.slice(dracoOffset, dracoOffset + dracoLength);
+  return { geometry: await decodeDraco(dracoData.buffer) };
 }
 
 function requireRange(view, offset, length) {
