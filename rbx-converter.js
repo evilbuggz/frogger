@@ -1,5 +1,7 @@
 export async function parseRBXM(arrayBuffer) {
-  const parser = await import('https://esm.sh/rbxm-parser@1.1.4?bundle');
+  const { Buffer } = await import('https://esm.sh/node/buffer.mjs');
+  if (!globalThis.Buffer) globalThis.Buffer = Buffer;
+  const parser = await import('https://cdn.jsdelivr.net/npm/rbxm-parser@1.1.4/dist/index.mjs');
   const file = parser.RobloxFile?.ReadFromBuffer
     ? parser.RobloxFile.ReadFromBuffer(new Uint8Array(arrayBuffer))
     : null;
